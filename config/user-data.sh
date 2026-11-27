@@ -9,19 +9,20 @@ LOG=/var/log/cf01-userdata.log
 
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$LOG"; }
 
-TOKEN=$(curl -sf -X PUT "http://169.254.169.254/latest/api/token" \
+TOKEN=$(curl -sf --max-time 5 -X PUT "http://169.254.169.254/latest/api/token" \
   -H "X-aws-ec2-metadata-token-ttl-seconds: 300") || log "ERROR: could not get an IMDSv2 token"
-imds() { curl -sf -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/$1"; }
+imds() { curl -sf --max-time 5 -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/$1"; }
 
 REGION=$(imds placement/region) || { log "ERROR: could not read the Region, using eu-west-1"; REGION="eu-west-1"; }
 AZ=$(imds placement/availability-zone) || { log "ERROR: could not read the AZ"; AZ="an unknown AZ"; }
 
 mkdir -p /srv/www
-if aws s3 cp "s3://$BUCKET/index.html" /srv/www/index.html --region "$REGION" >>"$LOG" 2>&1; then
+if aws s3 cp "s3://$BUCKET/index.html" /srv/www/index.html --region "$REGION" \
+     --cli-connect-timeout 10 --cli-read-timeout 20 >>"$LOG" 2>&1; then
   echo "ok" > /srv/www/health.html
   log "Copied index.html from s3://$BUCKET"
 else
-  log "ERROR: could not read s3://$BUCKET/index.html - check the instance role and the S3 gateway endpoint"
+  log "ERROR: could not read s3://$BUCKET/index.html - check the bucket name, the instance role and the S3 gateway endpoint route"
   echo "<h1>Could not read index.html from S3 - check the role and the endpoint</h1>" > /srv/www/index.html
 fi
 echo "<p>Served from $AZ</p>" >> /srv/www/index.html
