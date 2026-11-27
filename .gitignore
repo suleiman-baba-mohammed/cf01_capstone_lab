@@ -10,3 +10,8 @@ desktop.ini
 *.pem
 *.key
 .aws/
+
+# Local scratch files and uncropped screenshots
+*.tmp
+*.bak
+evidence/raw/
