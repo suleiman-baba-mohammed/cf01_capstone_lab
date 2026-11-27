@@ -1,11 +1,11 @@
 {
-	"Version": "2012-10-17",
-	"Statement": [
-		{
-			"Sid": "AllowGetObjectOnly",
-			"Effect": "Allow",
-			"Action": "s3:GetObject",
-			"Resource": "arn:aws:s3:::cf01-suleiman-2026/*"
-		}
-	]
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowGetObjectOnly",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::cf01-suleiman-2026/*"
+    }
+  ]
 }
