@@ -20,19 +20,24 @@ These two images are the VPC creation wizard's preview of the planned layout. Th
 | # | Checklist item | Evidence |
 |---|---|---|
 | 1 | Page via ALB DNS; no public IPs | [C1a](evidence/C1a-page-via-alb-dns.png), [C1b](evidence/C1b-instances-no-public-ip.png) |
-| 2 | Two AZs; replacement after termination | [C2a](evidence/C2a-both-azs-serving.png), [C2b](evidence/C2b-instances-after-replacement.png) |
+| 2 | Two AZs; replacement after termination | [C2a](evidence/C2a-both-azs-serving.png), [C2b](evidence/C2b-instance-terminated.png), [C2c](evidence/C2c-instance-replaced.png), [C2d](evidence/C2d-asg-activity-history.png) |
 | 3 | Content from S3 via role, no keys | [C3a](evidence/C3a-instance-iam-role.png), [C3b](evidence/C3b-role-policy.png), [policy](config/s3-read-policy.json), [user data](config/user-data.sh) |
 | 4 | Bucket private, versioning on | [C4a](evidence/C4a-bucket-block-public-access.png), [C4b](evidence/C4b-bucket-versioning.png) |
-| 5 | App SG only from ALB SG on 80 | [C5](evidence/C5-app-sg-inbound-edit.png) |
-| 6 | CPU alarm with SNS, tested | [C6a](evidence/C6a-alarm-details.png), [C6b](evidence/C6b-alarm-in-alarm-state.png), [C6c](evidence/C6c-sns-email.png) |
+| 5 | App SG only from ALB SG on 80 | [C5a](evidence/C5a-alb-security-group.png), [C5b](evidence/C5b-app-sg-inbound-from-alb-sg.png) |
+| 6 | CPU alarm with SNS, tested | [C6a](evidence/C6a-alarm-with-sns-action.png), [C6b](evidence/C6b-alarm-history.png), [C6c](evidence/C6c-sns-email.png) |
 
-### Known gaps in the evidence
+### Two builds
 
-Everything was torn down before these gaps were found, so they can't be re-captured without rebuilding.
+The first build's evidence left items 2, 5 and 6 only partly proven, so the stack was rebuilt from the same config the same afternoon (ALB created 14:27 UTC) to capture them. Resource IDs therefore differ between the two sets.
 
-- **Item 2:** C2b shows one terminated instance and one running replacement in each AZ. The Auto Scaling group's Activity tab was not captured, so the replacement event itself is not shown.
-- **Item 5:** C5 was taken on the Edit inbound rules page before saving. No screenshot shows the ALB's security group ID, so C5 alone doesn't prove that the source security group belongs to the ALB. Both security groups were deleted at teardown.
-- **Item 6:** C6a shows the alarm's Details tab. The SNS action is proven by the email in C6c, not by C6a.
+- **First build:** C1a, C1b, C2a, C3a, C3b, C4a, C4b, C6c.
+- **Second build:** C2b, C2c, C2d, C5a, C5b, C6a, C6b.
+
+How the second-build evidence proves each item:
+
+- **Item 2:** one instance was terminated in each AZ. C2d, the Auto Scaling group's Activity history, shows each termination (14:44 in eu-west-1b, 14:46 in eu-west-1a) followed at once by a launch "in response to an unhealthy instance needing to be replaced". C2b and C2c show the instance list during and after.
+- **Item 5:** C5a shows the ALB's only security group is `cf01-alb-sg` (`sg-0d13108c763c47a90`). C5b shows the app security group's HTTP 80 rule with that same group as its only source.
+- **Item 6:** C6a shows the alarm's action, a notification to the `ec2-cpu-alerts` SNS topic. C6b shows the alarm going into In alarm and the SNS action running successfully each time.
 
 ## Config files
 
