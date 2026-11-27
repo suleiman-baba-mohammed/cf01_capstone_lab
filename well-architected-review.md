@@ -1,6 +1,6 @@
 # CF01 Capstone – Well-Architected Review
 
-**Author:** Suleiman Baba Mohammed · **Region:** eu-west-1 (Ireland) · **Date:** 27/11/2026
+**Author:** Suleiman Baba Mohammed · **Region:** eu-west-1 (Ireland) · **Date:** 2026-11-27
 
 The build meets the brief: two AZs behind an ALB, content from S3 through an instance role, and a CPU alarm to SNS. Three risks remain, found while building and testing it in eu-west-1.
 
