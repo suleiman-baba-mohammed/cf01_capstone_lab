@@ -33,12 +33,6 @@ The first build's evidence left items 2, 5 and 6 only partly proven, so the stac
 - **First build:** C1a, C1b, C2a, C3a, C3b, C4a, C4b, C6c.
 - **Second build:** C2b, C2c, C2d, C5a, C5b, C6a, C6b.
 
-How the second-build evidence proves each item:
-
-- **Item 2:** one instance was terminated in each AZ. C2d, the Auto Scaling group's Activity history, shows each termination (14:44 in eu-west-1b, 14:46 in eu-west-1a) followed at once by a launch "in response to an unhealthy instance needing to be replaced". C2b and C2c show the instance list during and after.
-- **Item 5:** C5a shows the ALB's only security group is `cf01-alb-sg` (`sg-0d13108c763c47a90`). C5b shows the app security group's HTTP 80 rule with that same group as its only source.
-- **Item 6:** C6a shows the alarm's action, a notification to the `ec2-cpu-alerts` SNS topic. C6b shows the alarm going into In alarm and the SNS action running successfully each time.
-
 ## Config files
 
 - **Bucket name.** Both files use `cf01-suleiman-2026`, the bucket from this build (also visible in C4a and C4b). It was deleted at teardown. To reuse them, replace the name in `BUCKET` on line 7 of [`user-data.sh`](config/user-data.sh) and in the `Resource` ARN of [`s3-read-policy.json`](config/s3-read-policy.json).
